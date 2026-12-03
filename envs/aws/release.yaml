@@ -3,4 +3,4 @@
 # Actions run summary (e.g. 0.1.42-abc1234), change the ONE line below in a PR, merge:
 # ArgoCD rolls every service to that version. To roll back, revert the PR.
 image:
-  tag: "SET-ME-FROM-CI"
+  tag: "0.1.57-155286f"
