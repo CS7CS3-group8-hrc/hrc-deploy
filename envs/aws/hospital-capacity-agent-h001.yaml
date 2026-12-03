@@ -1,0 +1,21 @@
+# Hospital H001 agent: Kafka consumer + node DB; its only open port is metrics (9100)
+image:
+  repository: ghcr.io/cs7cs3-group8-hrc/hospital-capacity-agent
+  # tag comes from release.yaml
+port: 9100
+portName: metrics
+config:
+  APP_ENV: "aws"
+  HOSPITAL_ID: "H001"
+  KAFKA_BOOTSTRAP: "kafka:9092"
+secretEnv:
+  - {name: NODE_DB_URL, secret: node-db-h001-credentials, key: url}
+podLabels:
+  monitoring: hrc
+probe:
+  type: tcp
+  port: metrics
+  initialDelaySeconds: 3
+resources:
+  requests: {cpu: 20m, memory: 48Mi}
+  limits: {memory: 256Mi}

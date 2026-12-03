@@ -13,22 +13,62 @@ spec:
     metadata:
       labels:
         app: {{ .Release.Name }}
+        {{- range $key, $value := .Values.podLabels }}
+        {{ $key }}: {{ $value | quote }}
+        {{- end }}
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:
+      enableServiceLinks: false   # a Service named "kafka" would otherwise inject KAFKA_* variables
       containers:
         - name: {{ .Release.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
-            - containerPort: {{ .Values.port }}
+            - name: {{ .Values.portName }}
+              containerPort: {{ .Values.port }}
+            {{- range .Values.extraPorts }}
+            - name: {{ .name }}
+              containerPort: {{ .port }}
+            {{- end }}
           envFrom:
             - configMapRef:
                 name: {{ .Release.Name }}-config
-          readinessProbe:
+          {{- with .Values.secretEnv }}
+          env:
+            {{- range . }}
+            - name: {{ .name }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .secret }}
+                  key: {{ .key }}
+            {{- end }}
+          {{- end }}
+          {{- if ne .Values.probe.type "none" }}
+          {{- if gt (int .Values.probe.startupFailureThreshold) 0 }}
+          startupProbe:
+            {{- if eq .Values.probe.type "http" }}
             httpGet:
-              path: /
-              port: {{ .Values.port }}
-            initialDelaySeconds: 10
+              path: {{ .Values.probe.path }}
+              port: {{ .Values.probe.port }}
+            {{- else }}
+            tcpSocket:
+              port: {{ .Values.probe.port }}
+            {{- end }}
+            periodSeconds: 5
+            failureThreshold: {{ .Values.probe.startupFailureThreshold }}
+          {{- end }}
+          readinessProbe:
+            {{- if eq .Values.probe.type "http" }}
+            httpGet:
+              path: {{ .Values.probe.path }}
+              port: {{ .Values.probe.port }}
+            {{- else }}
+            tcpSocket:
+              port: {{ .Values.probe.port }}
+            {{- end }}
+            initialDelaySeconds: {{ .Values.probe.initialDelaySeconds }}
+            periodSeconds: 10
+          {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}

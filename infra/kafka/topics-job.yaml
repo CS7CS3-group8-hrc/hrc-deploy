@@ -1,0 +1,28 @@
+# Creates the topics after every ArgoCD sync (safe to repeat: --if-not-exists).
+# Same topics as kafka-init in hrc-platform/docker-compose.agents.yml.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kafka-topics
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      enableServiceLinks: false
+      restartPolicy: OnFailure
+      containers:
+        - name: create-topics
+          image: apache/kafka:3.9.0
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              until /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list >/dev/null 2>&1; do
+                echo "waiting for kafka..."; sleep 3
+              done
+              for t in hrc.hello.requests hrc.hello.replies hrc.ping.requests hrc.ping.replies; do
+                /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
+                  --topic "$t" --partitions 1 --replication-factor 1
+              done

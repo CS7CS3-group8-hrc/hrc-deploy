@@ -1,0 +1,20 @@
+# AI service: FastAPI on 8080. Asks rag-service for policies, then vLLM. No vLLM in this cluster, so it replies
+# 'LLM not reachable'; show the LLM with Vignesh's deploy/aws/vllm.sh tunnel on the local stack.
+image:
+  repository: ghcr.io/cs7cs3-group8-hrc/explanation-service
+  # tag comes from release.yaml
+port: 8080
+config:
+  APP_ENV: "aws"
+  KAFKA_BOOTSTRAP: "kafka:9092"
+extraPorts:
+  - {name: metrics, port: 9100}
+podLabels:
+  monitoring: hrc
+probe:
+  type: tcp                 # no HTTP probe: these services treat ANY request on 8080 as a message
+  port: http
+  initialDelaySeconds: 5
+resources:
+  requests: {cpu: 20m, memory: 48Mi}
+  limits: {memory: 256Mi}

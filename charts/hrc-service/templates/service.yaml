@@ -6,5 +6,11 @@ spec:
   selector:
     app: {{ .Release.Name }}
   ports:
-    - port: {{ .Values.port }}
-      targetPort: {{ .Values.port }}
+    - name: {{ .Values.portName }}
+      port: {{ .Values.port }}
+      targetPort: {{ .Values.portName }}
+    {{- range .Values.extraPorts }}
+    - name: {{ .name }}
+      port: {{ .port }}
+      targetPort: {{ .name }}
+    {{- end }}

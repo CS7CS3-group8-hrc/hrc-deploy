@@ -1,0 +1,4 @@
+apiVersion: v2
+name: hrc-postgres
+description: One PostgreSQL database (StatefulSet + disk + headless Service) for the HRC thin slice
+version: 0.1.0
