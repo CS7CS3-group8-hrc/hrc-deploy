@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aws-hospital-capacity-agent-h001
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"   # 0 = databases, Kafka, Keycloak first; 1 = services
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/CS7CS3-group8-hrc/hrc-deploy.git
+    targetRevision: main
+    path: charts/hrc-service
+    helm:
+      releaseName: hospital-capacity-agent-h001
+      valueFiles:
+        - ../../envs/aws/release.yaml
+        - ../../envs/aws/hospital-capacity-agent-h001.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hrc-aws
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

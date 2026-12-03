@@ -1,0 +1,21 @@
+# App of apps: apply this ONE file on the AWS cluster and ArgoCD creates every application
+# in argocd/aws/apps/. Add or remove a component by adding or removing a file there (by PR).
+#   kubectl apply -f argocd/aws/root.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aws-root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/CS7CS3-group8-hrc/hrc-deploy.git
+    targetRevision: main
+    path: argocd/aws/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

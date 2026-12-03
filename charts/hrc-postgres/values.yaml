@@ -1,0 +1,13 @@
+image:
+  repository: postgres
+  tag: "16"
+database: app
+existingSecret: ""          # Secret with keys "username" and "password" (created on the cluster, never in Git)
+storage: 1Gi
+dataMountPath: /var/lib/postgresql/data
+pgdata: /var/lib/postgresql/data/pgdata   # a sub-folder: cloud disks contain lost+found
+podSecurityContext: {}      # e.g. {fsGroup: 1000} for images that run as a non-root user
+initSql: ""                 # runs ONCE on an empty database (extensions, first tables)
+resources:
+  requests: {cpu: 100m, memory: 256Mi}
+  limits: {memory: 1Gi}

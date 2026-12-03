@@ -1,0 +1,12 @@
+# Regional DB: same image as hrc-platform/docker/central/compose.yaml (Postgres 16 + TimescaleDB + pgvector).
+# Central creates its own tables with Flyway, so no initSql here.
+image:
+  repository: timescale/timescaledb-ha
+  tag: "pg16"
+database: central
+existingSecret: central-db-credentials
+storage: 2Gi
+dataMountPath: /home/postgres/pgdata
+pgdata: /home/postgres/pgdata/data
+podSecurityContext:
+  fsGroup: 1000            # this image runs as the postgres user (uid 1000)

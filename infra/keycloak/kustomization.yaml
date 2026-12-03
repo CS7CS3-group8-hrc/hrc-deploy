@@ -1,0 +1,11 @@
+# Keycloak (dev mode) with the "hrc" realm imported on every start.
+# realm-hrc.json is a copy of hrc-platform/docker/keycloak/realm-hrc.json (Shraddha's): keep them the same.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+configMapGenerator:
+  - name: keycloak-realm      # the name gets a content hash, so editing the realm restarts the pod
+    files:
+      - realm-hrc.json

@@ -1,0 +1,6 @@
+# THE PLATFORM VERSION RUNNING IN AWS (like the release version in PLT env).
+# One CI run on hrc-platform main builds every image with the same tag. Copy that tag from the
+# Actions run summary (e.g. 0.1.42-abc1234), change the ONE line below in a PR, merge:
+# ArgoCD rolls every service to that version. To roll back, revert the PR.
+image:
+  tag: "SET-ME-FROM-CI"

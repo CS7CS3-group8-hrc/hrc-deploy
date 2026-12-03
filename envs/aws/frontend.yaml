@@ -1,0 +1,14 @@
+# React dashboard on nginx. Built with Keycloak sign-in at http://localhost:8180 (through the tunnel)
+image:
+  repository: ghcr.io/cs7cs3-group8-hrc/frontend
+  # tag comes from release.yaml
+port: 80
+config:
+  APP_ENV: "aws"
+probe:
+  type: http
+  path: /
+  initialDelaySeconds: 5
+resources:
+  requests: {cpu: 20m, memory: 32Mi}
+  limits: {memory: 128Mi}

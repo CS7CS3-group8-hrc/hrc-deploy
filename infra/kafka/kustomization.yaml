@@ -1,0 +1,7 @@
+# Single-node Kafka (KRaft, no ZooKeeper) + a job that creates the topics.
+# Based on hrc-platform/deploy/dev-minikube/10-kafka.yaml (Ananya's manifest).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - kafka.yaml
+  - topics-job.yaml
